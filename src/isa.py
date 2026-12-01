@@ -1,0 +1,52 @@
+"""Система команд учебной виртуальной машины (УВМ), вариант 5.
+
+УВМ стековая. Каждая команда занимает 4 байта и состоит из двух полей:
+поле A (биты 0-6) - код операции, поле B (биты 7 и выше) - аргумент.
+"""
+
+from dataclasses import dataclass
+
+OPCODE_BITS = 7
+COMMAND_SIZE = 4
+
+
+@dataclass(frozen=True)
+class CommandSpec:
+    """Описание команды: мнемоника, код операции и ширина поля B."""
+
+    mnemonic: str
+    opcode: int
+    arg_bits: int
+    arg_name: str
+
+    @property
+    def arg_limit(self):
+        """Вернуть первое недопустимое значение поля B."""
+        return 1 << self.arg_bits
+
+
+LOAD_CONST = CommandSpec("load_const", 32, 19, "константа")
+LOAD = CommandSpec("load", 24, 7, "смещение")
+STORE = CommandSpec("store", 7, 7, "смещение")
+ADD = CommandSpec("add", 104, 13, "адрес")
+
+COMMANDS = (LOAD_CONST, LOAD, STORE, ADD)
+BY_MNEMONIC = {spec.mnemonic: spec for spec in COMMANDS}
+BY_OPCODE = {spec.opcode: spec for spec in COMMANDS}
+
+
+@dataclass(frozen=True)
+class Instruction:
+    """Команда в промежуточном представлении: значения полей A и B."""
+
+    a: int
+    b: int
+
+    @property
+    def spec(self):
+        """Вернуть описание команды по коду операции."""
+        return BY_OPCODE[self.a]
+
+    def fields(self):
+        """Вернуть поля команды в формате спецификации: A=.., B=..."""
+        return f"A={self.a}, B={self.b}"
