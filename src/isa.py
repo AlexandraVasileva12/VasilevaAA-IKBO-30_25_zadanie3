@@ -50,3 +50,18 @@ class Instruction:
     def fields(self):
         """Вернуть поля команды в формате спецификации: A=.., B=..."""
         return f"A={self.a}, B={self.b}"
+
+    def encode(self):
+        """Перевести команду в машинный код (4 байта, little-endian)."""
+        word = self.a | (self.b << OPCODE_BITS)
+        return word.to_bytes(COMMAND_SIZE, "little")
+
+
+def encode_program(program):
+    """Перевести список команд в двоичный машинный код."""
+    return b"".join(instruction.encode() for instruction in program)
+
+
+def format_bytes(data):
+    """Вывести байты в формате спецификации: 0xA0, 0x97, ..."""
+    return ", ".join(f"0x{byte:02X}" for byte in data)

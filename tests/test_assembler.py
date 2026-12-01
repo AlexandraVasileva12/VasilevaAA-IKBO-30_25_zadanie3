@@ -65,5 +65,35 @@ class FieldsTest(unittest.TestCase):
             assembler.assemble_text("store abc")
 
 
+SPEC_BYTES = [
+    "0xA0, 0x97, 0x00, 0x00",
+    "0x18, 0x16, 0x00, 0x00",
+    "0x07, 0x24, 0x00, 0x00",
+    "0xE8, 0xF3, 0x01, 0x00",
+]
+
+
+class BytesTest(unittest.TestCase):
+    """Проверка машинного кода (этап 2)."""
+
+    def test_spec_bytes(self):
+        """Байты команд совпадают с тестами из спецификации."""
+        program = assembler.assemble_text(read_program("spec_test.asm"))
+        result = [isa.format_bytes(i.encode()) for i in program]
+        self.assertEqual(result, SPEC_BYTES)
+
+    def test_program_bytes(self):
+        """Машинный код программы - склейка кодов команд."""
+        program = assembler.assemble_text(read_program("spec_test.asm"))
+        code = isa.encode_program(program)
+        self.assertEqual(len(code), len(program) * isa.COMMAND_SIZE)
+        self.assertEqual(isa.format_bytes(code), ", ".join(SPEC_BYTES))
+
+    def test_max_values(self):
+        """Максимальные значения полей кодируются без потерь."""
+        code = isa.Instruction(32, (1 << 19) - 1).encode()
+        self.assertEqual(code, bytes([0xA0, 0xFF, 0xFF, 0x03]))
+
+
 if __name__ == "__main__":
     unittest.main()

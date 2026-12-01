@@ -1,13 +1,13 @@
 """Ассемблер учебной виртуальной машины (УВМ), вариант 5.
 
 Переводит текст программы на языке ассемблера в промежуточное
-представление - список объектов Instruction.
+представление - список объектов Instruction, а затем в машинный код.
 """
 
 import argparse
 import sys
 
-from isa import BY_MNEMONIC, Instruction
+from isa import BY_MNEMONIC, Instruction, encode_program, format_bytes
 
 COMMENT_CHAR = ";"
 ARGS_PER_COMMAND = 1
@@ -68,10 +68,20 @@ def assemble_text(text):
     return program
 
 
-def print_fields(program):
-    """Вывести промежуточное представление в формате полей A, B."""
+def print_bytes(program):
+    """Вывести машинный код каждой команды в байтовом формате."""
     for instruction in program:
-        print(f"{instruction.spec.mnemonic:<10} {instruction.fields()}")
+        print(f"{instruction.spec.mnemonic:<10} "
+              f"{format_bytes(instruction.encode())}")
+
+
+def assemble_file(source, output):
+    """Ассемблировать файл source и записать машинный код в output."""
+    with open(source, encoding="utf-8") as file:
+        program = assemble_text(file.read())
+    with open(output, "wb") as file:
+        file.write(encode_program(program))
+    return program
 
 
 def parse_args(argv):
@@ -88,13 +98,13 @@ def main(argv=None):
     """Точка входа ассемблера."""
     args = parse_args(argv)
     try:
-        with open(args.source, encoding="utf-8") as file:
-            program = assemble_text(file.read())
+        program = assemble_file(args.source, args.output)
     except (OSError, AssemblerError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
     if args.test:
-        print_fields(program)
+        print_bytes(program)
+    print(f"Ассемблировано команд: {len(program)}")
     return 0
 
 
