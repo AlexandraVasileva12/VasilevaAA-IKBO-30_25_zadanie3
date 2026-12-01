@@ -62,6 +62,29 @@ def encode_program(program):
     return b"".join(instruction.encode() for instruction in program)
 
 
+class DecodeError(Exception):
+    """Машинное слово не является корректной командой УВМ."""
+
+
+def decode_word(word):
+    """Перевести машинное слово в промежуточное представление."""
+    opcode = word & ((1 << OPCODE_BITS) - 1)
+    spec = BY_OPCODE.get(opcode)
+    if spec is None:
+        raise DecodeError(f"неизвестный код операции {opcode}")
+    arg = (word >> OPCODE_BITS) & (spec.arg_limit - 1)
+    return Instruction(opcode, arg)
+
+
+def split_words(code):
+    """Разбить двоичный код программы на машинные слова."""
+    if len(code) % COMMAND_SIZE:
+        raise DecodeError(
+            f"размер кода {len(code)} не кратен {COMMAND_SIZE} байтам")
+    return [int.from_bytes(code[i:i + COMMAND_SIZE], "little")
+            for i in range(0, len(code), COMMAND_SIZE)]
+
+
 def format_bytes(data):
     """Вывести байты в формате спецификации: 0xA0, 0x97, ..."""
     return ", ".join(f"0x{byte:02X}" for byte in data)
