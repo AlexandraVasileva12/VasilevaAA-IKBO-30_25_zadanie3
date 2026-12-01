@@ -87,6 +87,28 @@ class MemoryTest(unittest.TestCase):
             run_source("load_const 9000\nload 0")
 
 
+class AluTest(unittest.TestCase):
+    """Команда сложения (этап 4)."""
+
+    def test_add(self):
+        """add B снимает x и кладёт mem[B] + x."""
+        machine = run_source(
+            "load_const 3000\nload_const 40\nstore 0\n"
+            "load_const 2\nadd 3000\n")
+        self.assertEqual(machine.stack, [42])
+
+    def test_add_program(self):
+        """Тестовая программа сохраняет суммы в память."""
+        machine = run_program("add_test.asm")
+        self.assertEqual(machine.memory[1200:1203], [42, 125, 130])
+        self.assertEqual(machine.stack, [])
+
+    def test_add_empty_stack(self):
+        """Сложение без операнда на стеке - ошибка."""
+        with self.assertRaises(interpreter.VMError):
+            run_source("add 1000")
+
+
 class DumpTest(unittest.TestCase):
     """Дамп памяти в формате XML."""
 

@@ -11,7 +11,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 from isa import (
-    LOAD, LOAD_CONST, STORE, DecodeError, decode_word, split_words,
+    ADD, LOAD, LOAD_CONST, STORE, DecodeError, decode_word, split_words,
 )
 
 MEMORY_SIZE = 1 << 13
@@ -39,6 +39,7 @@ class Machine:
             LOAD_CONST.opcode: self.load_const,
             LOAD.opcode: self.load,
             STORE.opcode: self.store,
+            ADD.opcode: self.add,
         }
 
     def error(self, message):
@@ -71,6 +72,11 @@ class Machine:
         value = self.pop()
         address = self.check_address(self.pop() + arg)
         self.memory[address] = value
+
+    def add(self, arg):
+        """Сложение: снять x, положить mem[B] + x."""
+        value = self.pop()
+        self.stack.append(self.memory[arg] + value)
 
     def step(self):
         """Выполнить одну команду: чтение, декодирование, выполнение."""
