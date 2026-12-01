@@ -109,6 +109,31 @@ class AluTest(unittest.TestCase):
             run_source("add 1000")
 
 
+VECTOR_NUMBER = 148
+VECTOR_CASES = [
+    ("vector_add.asm", 1000, 1100,
+     [3, 14, 15, 92, 65, 35, 89, 79, 32, 38]),
+    ("example1.asm", 1000, 1010, list(range(10))),
+    ("example2.asm", 2000, 3000, [1000 * k for k in range(1, 11)]),
+    ("example3.asm", 4000, 8000,
+     [524287, 0, 1, 100000, 148, 7, 77, 777, 7777, 77777]),
+]
+
+
+class VectorTaskTest(unittest.TestCase):
+    """Тестовая задача и примеры: вектор + 148 (этап 5)."""
+
+    def test_vector_programs(self):
+        """Новый вектор равен исходному плюс 148 поэлементно."""
+        for name, src, dst, data in VECTOR_CASES:
+            with self.subTest(program=name):
+                machine = run_program(name)
+                size = len(data)
+                expected = [x + VECTOR_NUMBER for x in data]
+                self.assertEqual(machine.memory[src:src + size], data)
+                self.assertEqual(machine.memory[dst:dst + size], expected)
+
+
 class DumpTest(unittest.TestCase):
     """Дамп памяти в формате XML."""
 
