@@ -8,7 +8,7 @@
 
 import argparse
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 from isa import (
     ADD, LOAD, LOAD_CONST, STORE, DecodeError, decode_word, split_words,
@@ -113,12 +113,12 @@ def parse_range(text):
 
 def dump_xml(memory, start, end):
     """Построить XML-документ с содержимым памяти в диапазоне."""
-    root = ET.Element("memory", start=str(start), end=str(end))
+    root = element_tree.Element("memory", start=str(start), end=str(end))
     for address in range(start, end + 1):
-        cell = ET.SubElement(root, "cell", address=str(address))
+        cell = element_tree.SubElement(root, "cell", address=str(address))
         cell.text = str(memory[address])
-    ET.indent(root)
-    return ET.tostring(root, encoding="unicode") + "\n"
+    element_tree.indent(root)
+    return element_tree.tostring(root, encoding="unicode") + "\n"
 
 
 def run_file(binary, dump, address_range):

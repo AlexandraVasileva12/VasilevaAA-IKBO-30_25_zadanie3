@@ -5,7 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as element_tree
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.join(TESTS_DIR, "..")
@@ -139,7 +139,8 @@ class DumpTest(unittest.TestCase):
 
     def test_dump_xml(self):
         """Дамп содержит ячейки выбранного диапазона."""
-        root = ET.fromstring(interpreter.dump_xml([5, 6, 7, 8], 1, 2))
+        xml_text = interpreter.dump_xml([5, 6, 7, 8], 1, 2)
+        root = element_tree.fromstring(xml_text)
         cells = [(c.get("address"), c.text) for c in root]
         self.assertEqual(cells, [("1", "6"), ("2", "7")])
 
@@ -151,7 +152,7 @@ class DumpTest(unittest.TestCase):
             source = os.path.join(ROOT_DIR, "programs", "copy_array.asm")
             assembler.assemble_file(source, binary)
             interpreter.run_file(binary, dump, (1100, 1104))
-            root = ET.parse(dump).getroot()
+            root = element_tree.parse(dump).getroot()
         self.assertEqual([c.text for c in root],
                          ["11", "22", "33", "44", "55"])
 
